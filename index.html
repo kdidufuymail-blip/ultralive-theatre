@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>ПРОТеатр</title>
+  <link rel="preload" href="assets/astra-velvet.webp" as="image">
+  <link rel="preload" href="assets/astra-tassel.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="auth.css">
+  <script src="velvet.js" defer></script>
+  <script src="tassels.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main id="home-page">
+    <div class="stage-track" id="stage-track">
+    <section class="stage is-closed" id="intro" aria-label="Видеопрезентация ПРОТеатра">
+      <video class="stage__video" id="intro-video" preload="auto" playsinline muted poster="assets/intro-poster.jpg" aria-label="Ролик о проекте ПРОТеатр">
+        <source src="assets/intro.mp4" type="video/mp4">
+      </video>
+      <header class="site-header" id="site-header" inert>
+  <button class="brand" type="button" data-page="home" aria-current="page" aria-label="ULTRALIVE.PRO Театр — главная"><span>ULTRALIVE.PRO</span><span>ТЕАТР</span></button>
+  <div class="right">
+    <nav aria-label="Основное меню">
+      <button class="nav-link" type="button" data-page="catalog">КАТАЛОГ</button>
+      <button class="nav-link" type="button" data-page="about">О НАС</button>
+      <button class="nav-link" type="button" data-page="records">МОИ ЗАПИСИ</button>
+    </nav>
+    <button class="cart-button" type="button" data-page="cart" aria-label="Корзина" title="Корзина">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M2.5 4.5h5l4.6 16.3h13.7l3.6-12.1H8.7"/>
+        <circle cx="13.8" cy="26.2" r="1.8"/>
+        <circle cx="24.3" cy="26.2" r="1.8"/>
+      </svg>
+    </button>
+    <div class="profile">
+      <button class="profile-trigger" id="profile-trigger" type="button" aria-label="Профиль" aria-haspopup="dialog" aria-expanded="false" aria-controls="auth-dialog profile-menu">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="6"/><path d="M8.5 31.5c0-6.1 5.1-10.5 11.5-10.5s11.5 4.4 11.5 10.5"/></svg>
+      </button>
+      <div class="profile-menu" id="profile-menu" data-open="false" inert>
+        <button type="button" data-page="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Профиль</span></button>
+        <hr>
+        <button type="button" data-page="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/></svg><span>Избранное</span></button>
+        <button type="button" data-page="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 13h11l2-10H6"/><circle cx="9" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/></svg><span>Корзина</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+      <div class="curtains" aria-hidden="true">
+        <div class="curtain-fallback">
+          <div class="curtain curtain--left"></div>
+          <div class="curtain curtain--right"></div>
+        </div>
+        <img id="velvet-source" alt="" hidden>
+        <canvas class="curtain-canvas"></canvas>
+        <canvas class="curtain-tassels"></canvas>
+      </div>
+      <button class="open-cue" id="open-cue" type="button" aria-label="Открыть занавес и посмотреть видео">
+        <span>Прокрутите, чтобы открыть занавес</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 7 7 7 7-7M5 13l7 7 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="stage__controls" id="video-controls" hidden>
+        <div class="sound-control">
+          <button class="video-control" id="sound-toggle" type="button" aria-pressed="false" aria-label="Включить звук" title="Включить звук">
+          <svg class="sound-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path class="sound-icon__off" d="m17 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="sound-icon__on" d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <input class="volume-slider" id="volume-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Громкость видео" title="Громкость видео">
+        </div>
+        <button class="video-control" id="replay" type="button" aria-label="Повторить видео" title="Повторить видео" hidden>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6.7M4 5v6h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </section>
+    </div>
+    <div class="home-content">
+      <section class="home-block home-news" id="news-section" aria-labelledby="news-heading">
+        <h2 class="home-heading" id="news-heading">Новинки</h2>
+        <img class="home-news__featured" src="assets/figma-home/tevye.png" alt="Сцена из спектакля «Тевье-молочник»" loading="lazy" decoding="async">
+        <div class="home-news__description">
+          <h3>«Тевье-молочник<br>(Поминальная молитва)»</h3>
+          <p>По повести Шолом-Алейхема в переводе Михаила Шамбадала</p>
+          <p class="home-news__price">1000 ₽</p>
+          <button class="home-cta" type="button" data-page-link="catalog">Перейти в каталог</button>
+        </div>
+        <div class="home-news__shows">
+          <figure><img src="assets/figma-home/baba-yaga.png" alt="" loading="lazy" decoding="async"><figcaption>«Как Баба-Яга сына женила»</figcaption></figure>
+          <figure><img src="assets/figma-home/station.png" alt="" loading="lazy" decoding="async"><figcaption>«Станционный смотритель»</figcaption></figure>
+          <figure><img src="assets/figma-home/tipa-ya.png" alt="" loading="lazy" decoding="async"><figcaption>«Типа я»</figcaption></figure>
+          <figure><img src="assets/figma-home/handel.png" alt="" loading="lazy" decoding="async"><figcaption>«Гендель-гала»</figcaption></figure>
+          <figure><img src="assets/figma-home/christmas.png" alt="" loading="lazy" decoding="async"><figcaption>«Ночь перед Рождеством»</figcaption></figure>
+        </div>
+      </section>
+      <section class="home-block home-about" id="about-section" aria-labelledby="about-heading">
+        <div class="home-about__copy">
+          <h2 class="home-heading" id="about-heading">Больше, чем<br>спектакль</h2>
+          <div class="home-about__line" aria-hidden="true"></div>
+          <p>«ULTRALIVE PRO TEATR открывает зрителям театральный мир Перми — от первых показов до любимых постановок, к которым хочется возвращаться»</p>
+        </div>
+        <img class="home-about__camera" src="assets/figma-home/camera.png" alt="Съёмка театральной постановки" loading="lazy" decoding="async">
+      </section>
+      <section class="home-block home-format" aria-labelledby="format-heading">
+        <h2 class="home-heading" id="format-heading">Театр в новом<br>формате</h2>
+        <ol class="home-format__features">
+          <li><span>01</span><h3>Смотрите где угодно</h3><p>Театральные постановки доступны онлайн.</p></li>
+          <li><span>02</span><h3>Открывайте новое</h3><p>Знакомьтесь с театрами и спектаклями Перми.</p></li>
+          <li><span>03</span><h3>Возвращайтесь к любимому</h3><p>Сохраняйте полные записи спектаклей в своей коллекции.</p></li>
+          <li><span>04</span><h3>Будьте ближе к театру</h3><p>Следите за новыми постановками и трансляциями.</p></li>
+        </ol>
+      </section>
+      <section class="home-block home-partners" aria-labelledby="partners-heading">
+        <h2 class="home-heading" id="partners-heading">Вместе с<br>театрами Перми</h2>
+        <div class="home-partners__logos">
+          <img class="partner-diaghilev" src="assets/figma-home/partner-diaghilev.png" alt="Дягилевский фестиваль" loading="lazy" decoding="async">
+          <img class="partner-opera" src="assets/figma-home/partner-opera.png" alt="Пермский театр оперы и балета" loading="lazy" decoding="async">
+          <img class="partner-gallery" src="assets/figma-home/partner-gallery.png" alt="Пермская художественная галерея" loading="lazy" decoding="async">
+          <img class="partner-practice" src="assets/figma-home/partner-practice.png" alt="Практика" loading="lazy" decoding="async">
+          <img class="partner-content" src="assets/figma-home/partner-content.png" alt="Контент" loading="lazy" decoding="async">
+        </div>
+        <p>Театры и организации, которые становятся частью проекта</p>
+      </section>
+      <section class="home-block home-catalog-cta" aria-labelledby="home-catalog-heading">
+        <div class="home-catalog-cta__copy">
+          <h2 class="home-heading" id="home-catalog-heading">Найдите свой<br>спектакль</h2>
+          <p>Откройте каталог и выберите историю,<br>к которой захочется возвращаться.</p>
+          <button class="home-cta" type="button" data-page-link="catalog">Перейти в каталог</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <main class="catalog-page" id="catalog-page" hidden aria-labelledby="catalog-heading">
+    <h1 id="catalog-heading">КАТАЛОГ</h1>
+  </main>
+  <footer class="site-footer">
+    <button class="site-footer__logo" type="button" data-footer-page="home" aria-label="ULTRALIVE.PRO Театр — главная">
+      <svg viewBox="0 0 496 496" aria-hidden="true">
+        <circle cx="248" cy="248" r="248" fill="currentColor"/>
+        <path fill="#fff" d="M105 129h49l-28 160c-4 18 2 29 18 29 18 0 34-13 38-32l32-157h49l-33 166c-9 44-45 72-88 72-44 0-73-34-65-76z"/>
+        <path fill="#fff" fill-rule="evenodd" d="M275 129h77c44 0 72 29 72 70 0 39-29 71-71 71h-31v94h-47zm47 69a26 26 0 1 0 52 0 26 26 0 1 0-52 0z"/>
+      </svg>
+      <span class="site-footer__brand"><span>ULTRALIVE.PRO</span><strong>ТЕАТР</strong></span>
+    </button>
+    <div class="site-footer__contacts">
+      <h2>Контакты</h2>
+      <address class="site-footer__details">
+          <a href="tel:+79127809162">+7 (912) 780-91-62</a>
+        <a href="mailto:mail@ultralivepro.ru">mail@ultralivepro.ru</a>
+      </address>
+    </div>
+    <div class="site-footer__community">
+      <h2>Социальные сети</h2>
+      <div class="site-footer__socials" aria-label="Социальные сети">
+        <button class="site-footer__social" type="button" aria-label="Telegram" aria-disabled="true" title="Telegram — ссылка пока не добавлена">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path fill="#fff" d="M10 23.2 34.8 13c1.3-.5 2.2.3 1.8 1.9l-4.1 19.2c-.3 1.4-1.1 1.7-2.2.9l-6.2-4.6-3 2.9c-.4.4-.7.7-1.4.7l.5-6.4 11.6-10.5c.5-.5-.1-.7-.7-.3l-14.4 9.1-6.2-1.9c-1.3-.4-1.3-1.3.5-1.8Z"/></svg>
+        </button>
+        <button class="site-footer__social" type="button" aria-label="WhatsApp" aria-disabled="true" title="WhatsApp — ссылка пока не добавлена">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path d="M12.5 35.5l1.8-6A12 12 0 1 1 19 34.2z" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path fill="#fff" d="M20 17c-.4-.8-.8-.9-1.6-.9-.9 0-2.6.9-2.6 3.2 0 3.1 3.5 7.9 7.3 9.5 3.8 1.6 5.3.8 6.1-.6.7-1.1.7-1.9.1-2.2l-3.1-1.5c-.6-.3-.9 0-1.3.6l-.8.9c-.4.4-1.2.1-2.7-1.1-1.2-1-2-2-2.4-2.8-.2-.4 0-.7.4-1.1l.8-.9c.4-.5.3-.9-.2-1.9z"/></svg>
+        </button>
+        <button class="site-footer__social" type="button" aria-label="Instagram" aria-disabled="true" title="Instagram — ссылка пока не добавлена">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><rect x="11.5" y="11.5" width="25" height="25" rx="8" stroke="#fff" stroke-width="2.7" fill="none"/><circle cx="24" cy="24" r="6.4" fill="none" stroke="#fff" stroke-width="2.7"/><circle cx="32.2" cy="15.8" r="1.8" fill="#fff"/></svg>
+        </button>
+        <button class="site-footer__social" type="button" aria-label="ВКонтакте" aria-disabled="true" title="ВКонтакте — ссылка пока не добавлена">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path fill="#fff" d="M10 16.8h5.3c.4 0 .7.3.8.7 1.8 5.8 4.5 8.9 6 8.9.6 0 .8-.3.8-1.5v-6c0-1.5-.8-1.7-.8-2.2 0-.3.3-.5.6-.5H28c.5 0 .8.2.8.8v8c0 .7.3.9.6.9.6 0 1.2-.4 2.3-1.5 2.5-2.8 3.5-5.7 3.5-5.7.2-.4.5-.9 1.2-.9h4.8c1 0 1.1.5.9 1.1-.5 2.4-4.9 7.8-4.9 7.8-.5.7-.7 1 .0 1.7.5.6 2.4 2.4 3.6 3.8 1.2 1.3 1.7 2 1.7 2.6 0 .5-.4.8-1 .8h-4.8c-.9 0-1.3-.5-2.9-2.3-1.8-1.8-2.9-2.7-3.7-2.7-.6 0-.9.3-.9 1.2v2.8c0 .8-.3 1.1-2.6 1.1-5.3 0-10-3.2-13.2-9.1-2.4-4.5-3.7-7.5-3.7-8.3 0-.7.3-1 .9-1Z" transform="translate(4 4) scale(.83)"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="site-footer__legal" aria-label="Правовая информация">
+      <span class="site-footer__copyright">© ULTRALIVE.PRO</span>
+      <div class="site-footer__documents">
+        <span>Пользовательское соглашение</span>
+        <span>Политика конфиденциальности</span>
+        <span>Политика обработки персональных данных</span>
+        <span>Согласие на обработку персональных данных</span>
+        <span>Политика использования cookie</span>
+      </div>
+    </div>
+  </footer>
+  <dialog class="auth-dialog" id="auth-dialog" aria-label="Вход в ULTRALIVE.PRO Театр">
+    <button class="auth-close" type="button" aria-label="Закрыть окно">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 5l22 22M27 5 5 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    </button>
+    <div class="auth-panel">
+      <form class="auth-form" data-auth-view="login" autocomplete="on" method="dialog">
+        <div class="auth-fields">
+          <input type="email" name="email" placeholder="Электронная почта" aria-label="Электронная почта" autocomplete="email" required>
+          <input type="password" name="password" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password" required>
+        </div>
+        <button class="auth-button auth-button--primary" type="submit">ВОЙТИ</button>
+        <p class="auth-prompt">Ещё нет аккаунта?</p>
+        <button class="auth-button auth-button--secondary" type="button" data-auth-switch="register">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+      </form>
+      <form class="auth-form" data-auth-view="register" autocomplete="on" method="dialog" hidden>
+        <div class="auth-fields">
+          <input type="text" name="fullname" placeholder="Имя и Фамилия" aria-label="Имя и Фамилия" autocomplete="name" required>
+          <input type="email" name="email" placeholder="Электронная почта" aria-label="Электронная почта" autocomplete="email" required>
+          <input type="password" name="password" placeholder="Пароль" aria-label="Пароль" autocomplete="new-password" required>
+        </div>
+        <button class="auth-button auth-button--primary" type="submit">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+        <p class="auth-prompt">Уже есть аккаунт?</p>
+        <button class="auth-button auth-button--secondary" type="button" data-auth-switch="login">ВОЙТИ</button>
+      </form>
+      <section class="auth-confirmation" data-auth-view="confirmation" hidden aria-live="polite">
+        <h2 tabindex="-1" id="auth-confirmation-title"></h2>
+        <p>Демонстрационный экран подтверждения.<br>Авторизация и отправка письма будут доступны после подключения сервера.</p>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
+
