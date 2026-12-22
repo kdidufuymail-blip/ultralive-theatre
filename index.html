@@ -12,17 +12,13 @@
   <script src="velvet.js" defer></script>
   <script src="tassels.js" defer></script>
   <script src="auth.js" defer></script>
+  <script src="performances.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="news-carousel.js" defer></script>
 </head>
 <body>
-  <main id="home-page">
-    <div class="stage-track" id="stage-track">
-    <section class="stage is-closed" id="intro" aria-label="Презентация ПРОТеатра">
-      <div class="stage__placeholder">
-        <img src="assets/intro-poster.jpg" alt="" fetchpriority="high">
-        <p>Здесь будет видео</p>
-      </div>
-      <header class="site-header" id="site-header" inert>
+<header class="site-header" id="site-header">
   <button class="brand" type="button" data-page="home" aria-current="page" aria-label="ULTRALIVE.PRO Театр — главная"><span>ULTRALIVE.PRO</span><span>ТЕАТР</span></button>
   <div class="right">
     <nav aria-label="Основное меню">
@@ -50,6 +46,14 @@
     </div>
   </div>
 </header>
+  <main id="home-page">
+    <div class="stage-track" id="stage-track">
+    <section class="stage is-closed" id="intro" aria-label="Презентация ПРОТеатра">
+      <div class="stage__placeholder">
+        <img src="assets/intro-poster.jpg" alt="" fetchpriority="high">
+        <p>Здесь будет видео</p>
+      </div>
+      
       <div class="curtains" aria-hidden="true">
         <div class="curtain-fallback">
           <div class="curtain curtain--left"></div>
@@ -79,19 +83,24 @@
     <div class="home-content">
       <section class="home-block home-news" id="news-section" aria-labelledby="news-heading">
         <h2 class="home-heading" id="news-heading">Новинки</h2>
-        <img class="home-news__featured" src="assets/figma-home/tevye.png" alt="Сцена из спектакля «Тевье-молочник»" loading="lazy" decoding="async">
-        <div class="home-news__description">
+        <div class="home-news__feature">
+          <img class="home-news__featured" src="assets/figma-catalog/tevye.png" alt="Сцена из спектакля «Тевье-молочник»" loading="lazy" decoding="async">
+          <button type="button" class="home-cta home-news__access">Получить доступ</button>
+        </div>
+        <div class="home-news__description" aria-live="polite">
           <h3>«Тевье-молочник<br>(Поминальная молитва)»</h3>
-          <p>По повести Шолом-Алейхема в переводе Михаила Шамбадала</p>
+          <p class="home-news__summary">По повести Шолом-Алейхема в переводе Михаила Шамбадала</p>
           <p class="home-news__price">1000 ₽</p>
           <button class="home-cta" type="button" data-page-link="catalog">Перейти в каталог</button>
         </div>
-        <div class="home-news__shows">
-          <figure><img src="assets/figma-home/baba-yaga.png" alt="" loading="lazy" decoding="async"><figcaption>«Как Баба-Яга сына женила»</figcaption></figure>
-          <figure><img src="assets/figma-home/station.png" alt="" loading="lazy" decoding="async"><figcaption>«Станционный смотритель»</figcaption></figure>
-          <figure><img src="assets/figma-home/tipa-ya.png" alt="" loading="lazy" decoding="async"><figcaption>«Типа я»</figcaption></figure>
-          <figure><img src="assets/figma-home/handel.png" alt="" loading="lazy" decoding="async"><figcaption>«Гендель-гала»</figcaption></figure>
-          <figure><img src="assets/figma-home/christmas.png" alt="" loading="lazy" decoding="async"><figcaption>«Ночь перед Рождеством»</figcaption></figure>
+        <div class="home-news__carousel" role="region" aria-label="Карусель новинок">
+          <div class="home-news__shows" id="news-track"></div>
+          <button class="home-news__arrow home-news__arrow--prev" type="button" aria-label="Предыдущий спектакль" aria-controls="news-track">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="home-news__arrow home-news__arrow--next" type="button" aria-label="Следующий спектакль" aria-controls="news-track">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
       </section>
       <section class="home-block home-about" id="about-section" aria-labelledby="about-heading">
@@ -132,7 +141,40 @@
     </div>
   </main>
   <main class="catalog-page" id="catalog-page" hidden aria-labelledby="catalog-heading">
-    <h1 id="catalog-heading">КАТАЛОГ</h1>
+    <div id="catalog-list-view">
+      <div class="catalog-toolbar">
+        <h1 id="catalog-heading">Каталог</h1>
+        <form class="catalog-filters" id="catalog-filters">
+          <select name="theatre" aria-label="Театр"><option value="">Театр</option><option>Театр оперы и балета</option><option>Театр-Театр</option><option>Театр кукол</option></select>
+          <select name="genre" aria-label="Жанр"><option value="">Жанр</option></select>
+          <select name="duration" aria-label="Продолжительность"><option value="">Продолжительность</option><option>До 1 часа</option><option>1–2 часа</option><option>Более 2 часов</option></select>
+          <select name="year" aria-label="Год"><option value="">Год</option><option>2026</option><option>2025</option><option>2024</option></select>
+          <select name="director" aria-label="Режиссёр"><option value="">Режиссёр</option></select>
+          <select name="actor" aria-label="Актёр"><option value="">Актёр</option></select>
+          <button type="submit" class="catalog-button catalog-apply">Применить</button>
+          <button type="reset" class="catalog-reset" id="catalog-reset" disabled>Сбросить фильтры</button>
+          <button class="catalog-view-toggle" id="catalog-view-toggle" type="button" aria-label="Изменить вид каталога" aria-pressed="false">Вид <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5h7v6H3zM14 5h7v6h-7zM3 15h7v6H3zM14 15h7v6h-7z" stroke="currentColor" stroke-width="1.7"/></svg></button>
+        </form>
+      </div>
+      <div class="catalog-search"><label for="catalog-query">Поиск спектакля</label><input id="catalog-query" type="search" placeholder="Поиск по названию"></div>
+      <div class="catalog-list" id="catalog-list"></div>
+      <p class="catalog-empty" id="catalog-empty" hidden>По вашему запросу спектакли не найдены.</p>
+    </div>
+    <section class="catalog-detail" id="catalog-detail" hidden aria-labelledby="catalog-detail-heading">
+      <button class="catalog-back" id="catalog-back" type="button" aria-label="Вернуться в каталог">← Каталог</button>
+      <div class="catalog-detail__layout">
+        <div class="catalog-detail__image">
+          <img id="catalog-detail-image" src="assets/figma-catalog/tevye.png" alt="">
+          <button type="button" class="catalog-button catalog-detail__preview" data-access>Получить доступ</button>
+        </div>
+        <div class="catalog-detail__info">
+          <h2 id="catalog-detail-heading"></h2>
+          <p id="catalog-detail-description"></p>
+          <button type="button" class="catalog-button" data-access>Получить доступ</button>
+          <p class="catalog-price" id="catalog-detail-price"></p>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer">
     <button class="site-footer__logo" type="button" data-footer-page="home" aria-label="ULTRALIVE.PRO Театр — главная">
@@ -168,6 +210,7 @@
       </div>
     </div>
     <div class="site-footer__legal" aria-label="Правовая информация">
+      <button type="button" class="site-footer__designers">Дизайнеры сайта</button>
       <span class="site-footer__copyright">© ULTRALIVE.PRO</span>
       <div class="site-footer__documents">
         <span>Пользовательское соглашение</span>
@@ -179,14 +222,15 @@
     </div>
   </footer>
   <dialog class="auth-dialog" id="auth-dialog" aria-label="Вход в ULTRALIVE.PRO Театр">
-    <button class="auth-close" type="button" aria-label="Закрыть окно">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 5l22 22M27 5 5 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-    </button>
     <div class="auth-panel">
+      <button class="auth-close" type="button" aria-label="Закрыть окно">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
       <form class="auth-form" data-auth-view="login" autocomplete="on" method="dialog">
         <div class="auth-fields">
           <input type="email" name="email" placeholder="Электронная почта" aria-label="Электронная почта" autocomplete="email" required>
           <input type="password" name="password" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password" required>
+            <button type="button" class="auth-forgot" data-auth-switch="recovery">Забыли пароль?</button>
         </div>
         <button class="auth-button auth-button--primary" type="submit">ВОЙТИ</button>
         <p class="auth-prompt">Ещё нет аккаунта?</p>
@@ -194,7 +238,10 @@
       </form>
       <form class="auth-form" data-auth-view="register" autocomplete="on" method="dialog" hidden>
         <div class="auth-fields">
-          <input type="text" name="fullname" placeholder="Имя и Фамилия" aria-label="Имя и Фамилия" autocomplete="name" required>
+            <div class="auth-name-field">
+              <input type="text" id="auth-register-name" name="name" placeholder=" " aria-label="Имя (необязательно)" autocomplete="given-name">
+              <label for="auth-register-name">Имя <span>(необязательно)</span></label>
+            </div>
           <input type="email" name="email" placeholder="Электронная почта" aria-label="Электронная почта" autocomplete="email" required>
           <input type="password" name="password" placeholder="Пароль" aria-label="Пароль" autocomplete="new-password" required>
         </div>
@@ -202,6 +249,11 @@
         <p class="auth-prompt">Уже есть аккаунт?</p>
         <button class="auth-button auth-button--secondary" type="button" data-auth-switch="login">ВОЙТИ</button>
       </form>
+        <section class="auth-confirmation auth-recovery" data-auth-view="recovery" hidden>
+          <h2 tabindex="-1">Восстановление пароля</h2>
+          <p>Восстановление пароля будет доступно после подключения сервера.</p>
+          <button type="button" class="auth-button auth-button--secondary" data-auth-switch="login">НАЗАД КО ВХОДУ</button>
+        </section>
       <section class="auth-confirmation" data-auth-view="confirmation" hidden aria-live="polite">
         <h2 tabindex="-1" id="auth-confirmation-title"></h2>
         <p>Демонстрационный экран подтверждения.<br>Авторизация и отправка письма будут доступны после подключения сервера.</p>

@@ -13,7 +13,6 @@
   const profile = profileTrigger.closest('.profile');
   let profileCloseTimer = 0;
   const headerItems = [...header.querySelectorAll('[data-page]')];
-  const curtainLayer = stage.querySelector('.curtains');
   const renderVelvet = createVelvet(stage);
   const renderTassels = createTassels(stage);
   const cue = document.querySelector('#open-cue');
@@ -126,7 +125,7 @@
   }
   function measureTrack() {
     if (currentPage !== 'home') return;
-    trackTop = window.scrollY + track.getBoundingClientRect().top;
+    trackTop = window.scrollY + track.getBoundingClientRect().top - header.offsetHeight;
     measuredOpening = openingDistance();
   }
   function setProfileOpen(open, restoreFocus = false) {
@@ -150,15 +149,11 @@
       cancelAnimationFrame(renderFrame);
       renderFrame = 0;
       lastFrameTime = null;
-      if (!header.classList.contains('is-fixed')) {
-        document.body.prepend(header);
-        header.classList.add('is-fixed');
-      }
-      header.inert = false;
       homePage.hidden = true;
       catalogPage.hidden = false;
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
+    document.dispatchEvent(new CustomEvent('theatre:catalog-open'));
   }
   function showHome(section = null) {
     const fromCatalog = currentPage === 'catalog';
@@ -172,12 +167,12 @@
       stage.style.setProperty('--curtain-progress', '1');
       controls.hidden = !video;
       measureTrack();
-      if (resumeVideoOnHome && !video.ended) playVideo();
+      if (video && (resumeVideoOnHome || !videoStarted) && !video.ended) playVideo();
       resumeVideoOnHome = false;
     }
     const top = section
       ? window.scrollY + section.getBoundingClientRect().top - header.getBoundingClientRect().height
-      : window.scrollY + track.getBoundingClientRect().top + Math.ceil(openingDistance());
+      : window.scrollY + track.getBoundingClientRect().top - header.offsetHeight + Math.ceil(openingDistance());
     window.scrollTo({ top, behavior: fromCatalog || reducedMotion.matches ? 'auto' : 'smooth' });
     if (fromCatalog) requestScrollRender();
   }
@@ -232,21 +227,6 @@
       setProfileOpen(false, true);
     }
   });
-  function syncHeader() {
-    // Keep the header under the curtain while it is moving, then move the same
-    // element outside the sticky stage so it stays pinned on the entire page.
-    const pastStage = targetProgress === 1 && window.scrollY - trackTop > measuredOpening + 140;
-    const fixed = progress === 1 || pastStage;
-    if (fixed !== header.classList.contains('is-fixed')) {
-      if (fixed) document.body.prepend(header);
-      else {
-        setProfileOpen(false);
-        stage.insertBefore(header, curtainLayer);
-      }
-      header.classList.toggle('is-fixed', fixed);
-    }
-    header.inert = !fixed;
-  }
   function renderScroll(now) {
     renderFrame = 0;
     if (currentPage !== 'home') return;
@@ -261,7 +241,6 @@
     stage.style.setProperty('--curtain-progress', String(progress));
     stage.classList.toggle('is-closed', progress === 0);
     stage.classList.toggle('is-open', progress === 1);
-    syncHeader();
     controls.hidden = !video || progress === 0;
     cue.disabled = progress !== 0;
     if (video && previous === 0 && progress > 0 && !video.ended) playVideo();

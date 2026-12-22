@@ -15,14 +15,15 @@
     const active = views.find(view => !view.hidden);
     if (name === 'login') dialog.setAttribute('aria-label', 'Вход в ULTRALIVE.PRO Театр');
     else if (name === 'register') dialog.setAttribute('aria-label', 'Регистрация в ULTRALIVE.PRO Театр');
+    else if (name === 'recovery') dialog.setAttribute('aria-label', 'Восстановление пароля');
     else dialog.setAttribute('aria-label', 'Подтверждение');
     if (focus) active?.querySelector('input, h2')?.focus({ preventScroll: true });
   }
-  function open() {
+  function open(event) {
     if (dialog.open) return;
     returnFocus = document.activeElement;
     forms.forEach(form => form.reset());
-    showView('login');
+    showView(event?.detail?.view === 'register' ? 'register' : 'login');
     document.documentElement.classList.add('auth-open');
     dialog.showModal();
     closing = false;
