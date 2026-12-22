@@ -78,10 +78,11 @@
 
   history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
-  video.muted = true;
-  video.volume = lastAudibleVolume;
+  if (video) video.muted = true;
+  if (video) video.volume = lastAudibleVolume;
 
   function updateSound() {
+    if (!video) return;
     const level = video.muted ? 0 : video.volume;
     if (video.volume > 0) lastAudibleVolume = video.volume;
     volume.value = String(Math.round(level * 100));
@@ -96,6 +97,7 @@
     replay.title = text;
   }
   function playVideo() {
+    if (!video) return;
     const token = ++playToken;
     videoStarted = true;
     replay.hidden = true;
@@ -108,6 +110,7 @@
     });
   }
   function closeVideo() {
+    if (!video) return;
     ++playToken;
     video.pause();
     // Keep the frame and playback position for the next opening.
@@ -141,9 +144,9 @@
   function showCatalog() {
     if (currentPage !== 'catalog') {
       currentPage = 'catalog';
-      resumeVideoOnHome = !video.paused && !video.ended;
+      resumeVideoOnHome = Boolean(video && !video.paused && !video.ended);
       ++playToken;
-      video.pause();
+      video?.pause();
       cancelAnimationFrame(renderFrame);
       renderFrame = 0;
       lastFrameTime = null;
@@ -167,7 +170,7 @@
       stage.classList.remove('is-closed');
       stage.classList.add('is-open');
       stage.style.setProperty('--curtain-progress', '1');
-      controls.hidden = false;
+      controls.hidden = !video;
       measureTrack();
       if (resumeVideoOnHome && !video.ended) playVideo();
       resumeVideoOnHome = false;
@@ -259,9 +262,9 @@
     stage.classList.toggle('is-closed', progress === 0);
     stage.classList.toggle('is-open', progress === 1);
     syncHeader();
-    controls.hidden = progress === 0;
+    controls.hidden = !video || progress === 0;
     cue.disabled = progress !== 0;
-    if (previous === 0 && progress > 0 && !video.ended) playVideo();
+    if (video && previous === 0 && progress > 0 && !video.ended) playVideo();
     if (previous > 0 && progress === 0) closeVideo();
     // Keep the displacement bounded on fast jumps to either end of the track.
     hemProgress += (progress - hemProgress) * (reducedMotion.matches ? 1 : 1 - Math.exp(-dt / 125));
@@ -298,7 +301,7 @@
   }, { passive: true });
   // Some browsers suspend muted offscreen media. Resume the same video on
   // re-entry if that happened, but never restart a completed video.
-  if ('IntersectionObserver' in window) {
+  if (video && 'IntersectionObserver' in window) {
     const videoObserver = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting) && currentPage === 'home' &&
           progress > 0 && videoStarted && video.paused && !video.ended) playVideo();
@@ -307,6 +310,7 @@
   }
   // Clicking the cue is equivalent to one short scroll, never a full automatic reveal.
   cue.addEventListener('click', () => window.scrollBy({ top: scrollDistance() * .12, behavior: 'auto' }));
+  if (video) {
   toggle.addEventListener('click', () => {
     if (video.muted || video.volume === 0) {
       if (video.volume === 0) video.volume = lastAudibleVolume;
@@ -331,6 +335,7 @@
     video.currentTime = 0;
     playVideo();
   });
+  }
   updateSound();
   measureTrack();
   requestScrollRender(true);
