@@ -13,8 +13,8 @@
   const asset = show => 'assets/figma-catalog/' + show.image;
   const title = show => show.title.replace(/\s+/g, ' ');
   let listScroll = 0;
-  let favoriteIds = new Set();
-  try { favoriteIds = new Set(JSON.parse(localStorage.getItem('theatre-catalog-saved') || '[]')); } catch {}
+  let detailShow = null;
+  const account = window.theatreAccount;
 
   for (const field of ['genre','director','actor']) {
     const values = [...new Set(shows.map(show => show[field]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
@@ -41,11 +41,10 @@
     const b = btn('catalog-bookmark');
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h12v17l-6-4.5L6 21z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
     b.setAttribute('aria-label','Сохранить ' + title(show));
-    b.setAttribute('aria-pressed',String(favoriteIds.has(show.id)));
+    b.setAttribute('aria-pressed',String(account?.hasFavorite(show.id) || false));
     b.addEventListener('click', () => {
-      if (favoriteIds.has(show.id)) favoriteIds.delete(show.id); else favoriteIds.add(show.id);
-      b.setAttribute('aria-pressed',String(favoriteIds.has(show.id)));
-      try { localStorage.setItem('theatre-catalog-saved',JSON.stringify([...favoriteIds])); } catch {}
+      if (!account?.signedIn) {document.dispatchEvent(new CustomEvent('theatre:auth-open'));return;}
+      account.toggleFavorite(show.id);
     });
     return b;
   }
@@ -58,12 +57,15 @@
     image.alt = 'Сцена из спектакля ' + title(show);
     image.loading = 'lazy';
     image.decoding = 'async';
-    imageButton.append(image);
+    imageButton.append(image,el('span','catalog-card__more','Подробнее'));
     imageButton.addEventListener('click', () => showDetail(show));
     const info = el('div','catalog-card__info');
-    const more = btn('catalog-button','ПОДРОБНЕЕ');
-    more.addEventListener('click', () => showDetail(show));
-    info.append(el('h2','',show.title),el('p','',show.description),more,el('p','catalog-price',show.price+' ₽'));
+    const access = btn('catalog-button',account?.signedIn?'Смотреть спектакль':'Получить доступ');
+    access.addEventListener('click', () => {
+      if(account?.signedIn)account.preview(show.id);
+      else document.dispatchEvent(new CustomEvent('theatre:auth-open'));
+    });
+    info.append(el('h2','',show.title),el('p','',show.description),access,el('p','catalog-price',show.price+' ₽'));
     card.append(imageButton,info,bookmark(show));
     return card;
   }
@@ -84,6 +86,7 @@
   }
   function showDetail(show, fromHome = false) {
     if (!show) return;
+    detailShow = show;
     listScroll = fromHome ? 0 : window.scrollY;
     const image = document.querySelector('#catalog-detail-image');
     image.src = asset(show);
@@ -94,6 +97,7 @@
     listView.hidden = true;
     detail.hidden = false;
     page.setAttribute('aria-labelledby','catalog-detail-heading');
+    syncAccess();
     window.scrollTo({top:0,behavior:'auto'});
   }
 
@@ -111,8 +115,13 @@
   });
   document.querySelector('#catalog-back').addEventListener('click', () => showList(true));
   detail.querySelectorAll('[data-access]').forEach(button => button.addEventListener('click', () => {
-    document.dispatchEvent(new CustomEvent('theatre:auth-open'));
+    if(account?.signedIn && detailShow) account.preview(detailShow.id);
+    else document.dispatchEvent(new CustomEvent('theatre:auth-open'));
   }));
+  function syncAccess() {
+    detail.querySelectorAll('[data-access]').forEach(button => button.textContent = account?.signedIn?'Смотреть спектакль':'Получить доступ');
+  }
+  document.addEventListener('theatre:account-changed',()=>{render();syncAccess();});
   document.addEventListener('theatre:catalog-open', () => showList());
   document.addEventListener('theatre:open-show', event => {
     const show = shows.find(item => item.id === event.detail);

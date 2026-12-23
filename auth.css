@@ -78,6 +78,8 @@ html.auth-open { overflow: hidden; }
   animation: auth-view-in .22s ease both;
 }
 .auth-form[data-auth-view="login"] { top: calc(195 * var(--au)); }
+.auth-form[data-auth-view="register"] { top: calc(90 * var(--au)); }
+.auth-form[data-auth-view="register"] .auth-fields { gap: calc(13.5 * var(--au)); }
 .auth-fields { position: relative; display: grid; width: 100%; gap: calc(30 * var(--au)); }
 .auth-fields input {
   display: block;
@@ -104,6 +106,55 @@ html.auth-open { overflow: hidden; }
 }
 .auth-name-field label span { color: #777; font-weight: 400; }
 .auth-name-field input:not(:placeholder-shown) + label { visibility: hidden; }
+.auth-consents {
+  display: grid;
+  gap: calc(9 * var(--au));
+  width: 100%;
+  margin-top: calc(14 * var(--au));
+  padding-inline: calc(8 * var(--au));
+}
+.auth-consent {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--au));
+  min-height: calc(24 * var(--au));
+  color: #141414;
+  font: 500 max(12px, calc(18 * var(--au)))/1.25 Inter, Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+.auth-consent input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: max(16px, calc(24 * var(--au)));
+  height: max(16px, calc(24 * var(--au)));
+  margin: 0;
+  border: 1px solid #989292;
+  border-radius: calc(6 * var(--au));
+  background: #fff;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, box-shadow .22s, transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.auth-consent input::after {
+  content: "";
+  width: 48%;
+  height: 28%;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: translateY(-12%) rotate(-45deg) scale(0);
+  transition: transform .24s cubic-bezier(.2,.8,.2,1);
+}
+.auth-consent input:checked { background: linear-gradient(135deg,#ff5e00,#e90400); border-color: #ef4300; }
+.auth-consent input:checked::after { transform: translateY(-12%) rotate(-45deg) scale(1); }
+.auth-consent:hover input, .auth-consent input:focus-visible { border-color: #ff5e00; box-shadow: 0 0 0 3px #ff5e0028; }
+.auth-consent input:focus-visible { outline: 1px solid #ff5e00; outline-offset: 3px; }
+.auth-consent input:active { transform: scale(.9); }
+.auth-consent input:user-invalid { border-color: #e90400; box-shadow: 0 0 0 3px #e9040020; }
+.auth-consent__optional { color: #646464; font-weight: 400; }
+.auth-form[data-auth-view="register"] .auth-button--primary { margin-top: calc(10 * var(--au)); }
 .auth-forgot {
   position: absolute; top: calc(100% + 6 * var(--au)); right: calc(10 * var(--au));
   border: 0; padding: 0; background: none; color: #111; cursor: pointer;
@@ -114,6 +165,10 @@ html.auth-open { overflow: hidden; }
   content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 1px;
   background: currentColor; transform: scaleX(0); transform-origin: left;
   transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+.auth-login-error {
+  position:absolute;top:calc(100% + 6 * var(--au));left:calc(10 * var(--au));margin:0;
+  color:#a51b00;font:600 max(11px,calc(16 * var(--au)))/1.2 Inter,Arial,sans-serif;
 }
 .auth-forgot:is(:hover, :focus-visible) { color: #111; transform: translateY(-1px); }
 .auth-forgot:is(:hover, :focus-visible)::after { transform: scaleX(1); }
@@ -169,6 +224,34 @@ html.auth-open { overflow: hidden; }
   outline: none;
 }
 .auth-confirmation p { margin: 0; font-size: max(13px, calc(20 * var(--au))); font-weight: 500; line-height: 1.25; }
+/* Figma Page 4, registration confirmation — nodes 166:337, 166:344, 166:345. */
+.auth-email-confirmation {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  background: url("assets/figma-auth/confirm-background.png") center / 100% 100% no-repeat;
+  animation: auth-view-in .28s ease both;
+}
+.auth-email-confirmation h2 {
+  position: absolute;
+  top: calc(222 * var(--au));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(585 * var(--au));
+  margin: 0;
+  outline: none;
+}
+.auth-email-confirmation h2 img { display: block; width: 100%; height: auto; }
+.auth-email-confirmation p {
+  position: absolute;
+  top: calc(308 * var(--au));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(820 * var(--au));
+  margin: 0;
+  font: 500 max(13px, calc(24 * var(--au)))/1.15 "Inter Tight", Inter, Arial, sans-serif;
+  color: #080808;
+}
 .auth-recovery h2 { color: #111; }
 .auth-recovery .auth-button { margin-top: calc(30 * var(--au)); }
 @keyframes auth-view-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }

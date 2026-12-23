@@ -9,6 +9,7 @@
   const featured = section.querySelector('.home-news__featured');
   const feature = section.querySelector('.home-news__feature');
   const access = section.querySelector('.home-news__access');
+  const more = section.querySelector('.home-news__more');
   const description = section.querySelector('.home-news__description');
   const heading = description.querySelector('h3');
   const summary = description.querySelector('.home-news__summary');
@@ -32,6 +33,7 @@
   let suppressClickUntil = 0;
   let autoTimer = 0;
   let inView = false;
+  let firstEntrance = true;
 
   function prepareImage(index) {
     const url = asset(shows[wrap(index)].image);
@@ -45,11 +47,13 @@
   }
 
   const cards = shows.map((show, index) => {
+    const card = document.createElement('div');
+    card.className = 'home-news__card';
+    card.dataset.index = String(index);
     const button = document.createElement('button');
-    button.className = 'home-news__card';
+    button.className = 'home-news__card-select';
     button.type = 'button';
-    button.dataset.index = String(index);
-    button.setAttribute('aria-label', 'Открыть спектакль ' + cleanTitle(show));
+    button.setAttribute('aria-label', 'Показать в новинках ' + cleanTitle(show));
     const image = document.createElement('img');
     image.src = show.thumbnail ? 'assets/figma-home/' + show.thumbnail : asset(show.image);
     image.alt = '';
@@ -59,7 +63,11 @@
     const title = document.createElement('span');
     title.textContent = cleanTitle(show);
     button.append(image, title);
-    return button;
+    const moreButton=document.createElement('button');
+    moreButton.type='button';moreButton.className='home-cta home-news__thumb-more';moreButton.textContent='Подробнее';
+    moreButton.setAttribute('aria-label','Подробнее о спектакле '+cleanTitle(show));
+    card.append(button,moreButton);
+    return card;
   });
 
   function render() {
@@ -106,7 +114,7 @@
     if (reducedMotion.matches || typeof featured.animate !== 'function') {
       active = index;
       render();
-      if (focusWasInTrack) track.firstElementChild?.focus({ preventScroll: true });
+      if (focusWasInTrack) track.querySelector('.home-news__card-select')?.focus({ preventScroll: true });
       return;
     }
 
@@ -189,8 +197,10 @@
           { opacity: 1, transform: 'translateX(0)' }
         ], { duration: 540, delay: 150 + i * 55, easing, fill: 'both' }));
       });
-      if (focusWasInTrack) track.firstElementChild?.focus({ preventScroll: true });
-      await Promise.allSettled(animations.map(animation => animation.finished));
+      if (focusWasInTrack) track.querySelector('.home-news__card-select')?.focus({ preventScroll: true });
+      let timeout;
+      await Promise.race([Promise.allSettled(animations.map(animation => animation.finished)),new Promise(resolve=>{timeout=setTimeout(resolve,1100);})]);
+      clearTimeout(timeout);
     } finally {
       featured.style.opacity = '';
       animations.forEach(animation => animation.cancel());
@@ -210,19 +220,22 @@
 
   function scheduleAuto() {
     clearTimeout(autoTimer);
-    if (!inView || document.hidden || shows.length < 2 || reducedMotion.matches ||
-        feature.matches(':hover, :focus-within') || carousel.matches(':hover, :focus-within')) return;
+    if (!inView || document.hidden || shows.length < 2 || reducedMotion.matches) return;
+    if(firstEntrance){firstEntrance=false;step(1);}
+    if (feature.matches(':hover') || carousel.matches(':hover') || feature.querySelector(':focus-visible') || carousel.querySelector(':focus-visible')) return;
     autoTimer = setTimeout(() => {
       if (!moving) step(1);
       scheduleAuto();
-    }, 3000);
+    }, 5000);
   }
   function manualStep(direction) { step(direction); scheduleAuto(); }
   prev.addEventListener('click', () => manualStep(-1));
   next.addEventListener('click', () => manualStep(1));
   track.addEventListener('click', event => {
     const card = event.target.closest('.home-news__card');
-    if (card && performance.now() >= suppressClickUntil) { select(Number(card.dataset.index)); scheduleAuto(); }
+    if (!card || performance.now()<suppressClickUntil) return;
+    if(event.target.closest('.home-news__thumb-more')){document.dispatchEvent(new CustomEvent('theatre:open-show',{detail:shows[Number(card.dataset.index)].id}));return;}
+    select(Number(card.dataset.index)); scheduleAuto();
   });
   carousel.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
@@ -245,22 +258,25 @@
   });
   track.addEventListener('pointercancel', () => { gesture = null; });
   track.addEventListener('dragstart', event => event.preventDefault());
+  more.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('theatre:open-show',{detail:shows[active].id})));
   access.addEventListener('click', () => {
-    document.dispatchEvent(new CustomEvent('theatre:auth-open', { detail: { view: 'register' } }));
+    if(window.theatreAccount?.signedIn) window.theatreAccount.preview(shows[active].id);
+    else document.dispatchEvent(new CustomEvent('theatre:auth-open'));
   });
+  document.addEventListener('theatre:account-changed',()=>{access.textContent=window.theatreAccount?.signedIn?'Смотреть спектакль':'Получить доступ';});
   for (const target of [feature, carousel]) {
     target.addEventListener('pointerenter', () => clearTimeout(autoTimer));
     target.addEventListener('pointerleave', scheduleAuto);
-    target.addEventListener('focusin', () => clearTimeout(autoTimer));
+    target.addEventListener('focusin', scheduleAuto);
     target.addEventListener('focusout', () => setTimeout(scheduleAuto, 0));
   }
   document.addEventListener('visibilitychange', scheduleAuto);
   reducedMotion.addEventListener?.('change', scheduleAuto);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
-      inView = entries[0].isIntersecting;
+      inView = entries[0].intersectionRatio >= .55;
       scheduleAuto();
-    }, { threshold:.35 }).observe(section);
+    }, { threshold:.55 }).observe(section);
   } else { inView = true; scheduleAuto(); }
   render();
 })();
